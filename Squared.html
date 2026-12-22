@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Squared</title>
+<meta name="description" content="Straighten a crooked photo of a painting. The four edges come out straight and square.">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squared">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="squared-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="squared.css">
+</head>
+<body>
+<header class="top">
+  <button type="button" class="home" id="home" data-act="home" aria-label="Squared, to the first screen"><img class="logo" src="squared-logo.svg" alt="Squared"></button>
+  <div class="top-buttons">
+    <div class="lang-sw" id="langsw" role="group" aria-label="Language"><button type="button" data-act="lang" data-lang="en" lang="en" aria-label="English" aria-pressed="true">ENG</button><button type="button" data-act="lang" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ESP</button></div>
+    <button class="round" id="helpbtn" data-act="help" aria-label="Help">?</button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="sheet-wrap" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet"></div></div>
+<div id="say" class="vh" role="status" aria-live="polite"></div>
+<input type="file" id="pick" accept="image/*" multiple hidden>
+<script src="squared.js" defer></script>
+<script src="squared-es.js" defer></script>
+<script src="squared-help.js" defer></script>
+<script src="squared-app.js" defer></script>
+</body>
+</html>
