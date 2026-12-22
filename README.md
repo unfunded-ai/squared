@@ -36,7 +36,7 @@ Plain JavaScript. No framework, no build step, no AI service, no outside code at
 
 - `squared.js` is the engine, and it also runs in Node (`require('./squared.js')`). `detect` finds the painting in a small copy of the photo: what is wall, what is not, and the biggest four-sided shape in it, or four long straight edges when the wall is not one plain surface. `refine` sharpens each side on a larger copy and tells the front of the canvas from its side and its shadow. `frame` and `around` find a frame, also behind a mat. `aspect` works out the true proportions from the perspective. `warpRows` makes the finished picture. `wallTint` reads the wall for True color.
 - `squared-app.js` is the screens. `squared-es.js` is the Spanish. `squared-help.js` is the help. `squared.css` is the look. `sw.js` keeps the app's own files for offline use. Photos are never stored.
-- On unfunded.ai itself, Cloudflare counts page views, without cookies, and saving a picture asks for one empty address, so the pictures can be counted. Nothing about you or the photo is in it. A copy anywhere else does neither.
+- On unfunded.ai itself, Cloudflare counts page views, without cookies, and opening Squared or saving a picture asks for one empty address (`/opened/squared`, `/count/squared-picture`), so both can be counted. Nothing about you or the photo is in it. A copy anywhere else does neither. How unfunded.ai counts: [Privacy](https://unfunded.ai/license/#privacy).
 
 The painting in the pictures and in the example is made up, by a computer.
 
@@ -44,4 +44,4 @@ The painting in the pictures and in the example is made up, by a computer.
 
 <p align="center"><a href="https://unfunded.ai/squared/"><b>unfunded.ai/squared</b></a> · <a href="https://unfunded.ai/apps/">All the apps</a> · <a href="https://unfunded.ai/journal/">Journal</a> · <a href="LICENSE">License</a></p>
 
-<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a>. Real software by one person.</p>
+<p align="center">Free for artists (PolyForm Noncommercial 1.0.0, with one added permission): use it to show and sell your own work; read it, change it, share it, just don't sell the app.<br>Made at <a href="https://unfunded.ai"><b>unfunded.ai</b></a>. Real software by one person. AI writes the code: <a href="https://unfunded.ai/about/">how it is made</a>.</p>

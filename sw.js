@@ -1,6 +1,6 @@
 /* Squared keeps its own files for offline use. Photos are never stored: they stay in the page until it is closed. */
 'use strict';
-const revision = 'squared-6';
+const revision = 'squared-7';
 const scope = self.registration.scope;
 const prefix = 'unfunded-squared:' + new URL(scope).pathname + ':';
 const cacheName = prefix + revision;

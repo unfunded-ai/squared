@@ -623,7 +623,8 @@
 		a.href = url; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click();
 		setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 4000);
 	}
-	function count(w) { try { if (!DEMO && /(^|\.)unfunded\.ai$/.test(location.hostname)) new Image().src = '/count/' + w; } catch (e) {} }   // only this address is asked for, nothing about the photo
+	// unfunded.ai counts openings and saved pictures: the app asks for one empty address, and nothing about you or the photo is in it. A copy anywhere else counts nothing.
+	function count(w) { try { if (!DEMO && self === top && /(^|\.)unfunded\.ai$/.test(location.hostname)) new Image().src = '/' + w; } catch (e) {} }
 	function hand(files) {
 		// iPhone and iPad: the share sheet has "Save Image", which puts the picture in Photos. It has to open from a tap.
 		var list = files.map(function (f) { return new File([f.data], f.name, { type: 'image/jpeg' }); });
@@ -634,7 +635,7 @@
 		try { return navigator.canShare({ files: [new File([files[0].data], files[0].name, { type: 'image/jpeg' })] }); } catch (e) { return false; }
 	}
 	function deliver(files) {
-		count('squared-picture');
+		count('count/squared-picture');
 		if (window.SQUARED_SAVE) {                                      // another way to save, where a plain download is not allowed
 			return window.SQUARED_SAVE(files.length === 1 ? files : [{ name: T('Squared pictures') + '.zip', data: SQ.zip(uniqueNames(files)), type: 'application/zip' }]).then(function () {
 				setNote(files.length === 1 ? T('Saved “{1}”.', files[0].name) : T('Saved {1} pictures in one zip file.', files.length), false);
@@ -921,6 +922,7 @@
 		}
 	} catch (e) {}
 	setLang(LANG);
+	count('opened/squared');
 	window.SquaredApp = { search: searchHelp, state: S, addFiles: addFiles, example: example };
 	render();
 })();
