@@ -36,6 +36,7 @@ input,select{font:400 17px/1.25 var(--font);color:var(--ink)}
 
 .btn{width:100%;min-height:50px;border-radius:25px;font:600 17px/1.2 var(--font);background:var(--grey);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 20px;text-align:center}
 .btn.go{background:var(--go);color:#fff}
+.btn svg.ok{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}   /* Saved, with a check, on the button that saved */
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:default}
 .chip{min-height:44px;border-radius:22px;background:var(--grey);font:500 15px/1.1 var(--font);padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .chip:disabled{opacity:.4;cursor:default}

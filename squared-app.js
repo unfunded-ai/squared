@@ -394,8 +394,11 @@
 	function saveButtons(n, ready) {
 		var off = !ready ? ' disabled' : S.busy ? ' aria-disabled="true"' : '';
 		if (S.pending) return '<button class="btn go" data-act="hand">' + (S.pending.length > 1 ? T('Ready. Tap to save {1} pictures', S.pending.length) : T('Ready. Tap to save it')) + '</button>';
-		return '<button class="btn go" data-act="save"' + off + '>' + (n > 1 ? T('Save this one') : T('Save picture')) + '</button>' +
-			(n > 1 ? '<button class="btn" data-act="saveall"' + off + '>' + T('Save all {1}', n) + '</button>' : '');
+		var fl = flashKind(), said = function (k) { return OK_MARK + (k === 'saveall' ? T('Saved all {1}', n) : T('Saved')); };
+		if (fl && S.flashOne) return '<button class="btn go saved" data-act="' + fl + '"' + off + '>' + said(fl) + '</button>';      // saved from the share sheet: where the Ready button was
+		var ok = function (k, words) { return fl === k ? said(k) : words; };       // the button that saved says so, for a moment
+		return '<button class="btn go' + (fl === 'save' ? ' saved' : '') + '" data-act="save"' + off + '>' + ok('save', n > 1 ? T('Save this one') : T('Save picture')) + '</button>' +
+			(n > 1 ? '<button class="btn' + (fl === 'saveall' ? ' saved' : '') + '" data-act="saveall"' + off + '>' + ok('saveall', T('Save all {1}', n)) + '</button>' : '');
 	}
 
 	/* ---------- the photo with its four dots ---------- */
@@ -519,6 +522,7 @@
 	/* the picture is cut a hair inside the dots, so no thin line of wall is left along an edge */
 	function tucked(corners, W, H) { return SQ.tuck(corners, Math.max(1.5, Math.max(W, H) / 650)); }
 	function drawResult(it) {
+		if (S.flash && !flashKind()) endFlash();
 		var c = document.getElementById('res'); if (!c || !cur) return;
 		var r = ratioOf(it), box = c.parentNode, bw = box.clientWidth - 28, bh = box.clientHeight - 28, dpr = Math.min(window.devicePixelRatio || 1, 2);
 		var w = bw, h = w / r; if (h > bh) { h = bh; w = h * r; }
@@ -563,6 +567,16 @@
 		}
 		box.innerHTML = html;
 	}
+	var OK_MARK = '<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+	function savedFlash(kind, one) {                                            // the Save button itself says it is saved, for a moment: where the finger and the eyes are
+		var it = S.items[S.cur]; S.flash = kind || 'save'; S.flashOne = !!one; S.flashId = it ? it.id : null; refreshSave(); say(T('Saved'));
+		clearTimeout(savedFlash.t); savedFlash.t = setTimeout(endFlash, 2500);
+	}
+	function flashKind() {                                                      // changed since, or another photo: it no longer says Saved
+		if (!S.flash) return null; var it = S.items[S.cur];
+		return (S.flash === 'saveall' ? S.items.length > 1 && S.items.every(function (x) { return x.saved; }) : !!(it && it.id === S.flashId && it.saved)) ? S.flash : null;
+	}
+	function endFlash() { if (!S.flash) return; S.flash = null; S.flashOne = false; clearTimeout(savedFlash.t); refreshSave(); }
 	function setNote(text, bad) {
 		S.note = text; S.noteBad = !!bad;
 		if (text) say(text);
@@ -638,12 +652,12 @@
 		count('count/squared-picture');
 		if (window.SQUARED_SAVE) {                                      // another way to save, where a plain download is not allowed
 			return window.SQUARED_SAVE(files.length === 1 ? files : [{ name: T('Squared pictures') + '.zip', data: SQ.zip(uniqueNames(files)), type: 'application/zip' }]).then(function () {
-				setNote(files.length === 1 ? T('Saved “{1}”.', files[0].name) : T('Saved {1} pictures in one zip file.', files.length), false);
+				setNote(files.length === 1 ? T('Saved “{1}”.', files[0].name) : T('Saved {1} pictures in one zip file.', files.length), false); savedFlash(files.length > 1 ? 'saveall' : 'save');
 			}, function (e) { setNote(e && e.squaredText ? e.squaredText : T('The picture was not saved. Try again.'), true); });
 		}
 		if (canHand(files)) { S.pending = files; refreshSave(); setNote(files.length > 1 ? T('The pictures are ready.') : T('The picture is ready.'), false); return; }
-		if (files.length === 1) { download(files[0].data, files[0].name, 'image/jpeg'); setNote(T('Saved “{1}”. Look in your Downloads.', files[0].name), false); }
-		else { download(SQ.zip(uniqueNames(files)), T('Squared pictures') + '.zip', 'application/zip'); setNote(T('Saved {1} pictures in one zip file. Look in your Downloads.', files.length), false); }
+		if (files.length === 1) { download(files[0].data, files[0].name, 'image/jpeg'); setNote(T('Saved “{1}”. Look in your Downloads.', files[0].name), false); savedFlash('save'); }
+		else { download(SQ.zip(uniqueNames(files)), T('Squared pictures') + '.zip', 'application/zip'); setNote(T('Saved {1} pictures in one zip file. Look in your Downloads.', files.length), false); savedFlash('saveall'); }
 	}
 	function uniqueNames(files) {
 		var seen = {};
@@ -819,7 +833,7 @@
 			case 'saveall': save(true); break;
 			case 'hand':
 				if (S.pending) hand(S.pending).then(function (r) {
-					if (r === 'shared') { S.pending = null; refreshSave(); setNote(T('Done.'), false); }
+					if (r === 'shared') { var many = S.pending.length > 1; S.pending = null; setNote('', false); savedFlash(many ? 'saveall' : 'save', true); }
 					else if (r === 'failed') { var f = S.pending; S.pending = null; refreshSave(); if (f.length === 1) download(f[0].data, f[0].name, 'image/jpeg'); else download(SQ.zip(uniqueNames(f)), T('Squared pictures') + '.zip', 'application/zip'); setNote(IOS ? T('Saved. Look in the Files app, under Downloads.') : T('Saved. Look in your Downloads.'), false); }
 				});
 				break;
@@ -908,21 +922,25 @@
 	window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { var it = S.items[S.cur]; if (it && S.one !== narrow()) { render(); return; }     // a tablet was turned: the color buttons change places
 			if (it && cur && cur.id === it.id && it.state === 'ready') { var key = focusKey(app); buildStage(it); drawResult(it); sizeNote(it); refocus(key, app); } }, 150); });
 
-	/* The header sits in the same place under the clock as in Drove and Paid (22 Dec 2026). Most installed iPhones start the app below
-	   the clock: then nothing is added. Some draw the app under the clock but report no room for it: only then the header gets the
-	   clock's height by hand (--top), the same sums as Drove's clockRoom. */
+	/* The header sits where Paid's does: right under the clock (22 Dec 2026). An installed app that starts BELOW the clock adds no room
+	   at all, whatever the safe area says: on iOS 26.1 and later the app starts below the clock and the safe area still reports the
+	   clock's height (WebKit bug 313800), which put the header twice as low. An app drawn UNDER the clock uses the safe area, or the
+	   clock's height by hand when it reports none (Drove's sums). Worked out at the start and when the phone turns, never when only
+	   the height changes (the keyboard). */
+	var clockW = -1;
 	function clockRoom() {
+		if (window.innerWidth === clockW) return; clockW = window.innerWidth;
 		var root = document.documentElement;
 		var standalone = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 		if (!standalone || window.innerWidth > window.innerHeight) { root.style.removeProperty('--top'); return; }
+		if (screen.height - window.innerHeight >= 20) { root.style.setProperty('--top', '0px'); return; }   // starts below the clock
 		var probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
 		root.appendChild(probe); var safe = probe.offsetHeight; probe.remove();
-		var underClock = screen.height - window.innerHeight < 20;   // the page starts at the very top of the screen
-		if (safe >= 20 || !underClock) { root.style.removeProperty('--top'); return; }
+		if (safe >= 20) { root.style.removeProperty('--top'); return; }
 		var h = screen.height;
 		root.style.setProperty('--top', (h >= 874 ? 62 : h >= 852 ? 59 : h >= 812 ? 47 : 20) + 'px');
 	}
-	clockRoom(); window.addEventListener('resize', clockRoom); window.addEventListener('orientationchange', clockRoom);
+	clockRoom(); window.addEventListener('resize', clockRoom); window.addEventListener('orientationchange', function () { clockW = -1; setTimeout(clockRoom, 300); });
 	try {
 		if (!window.SQUARED_SAVE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !DEMO) {
 			window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} });
