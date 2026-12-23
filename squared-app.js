@@ -908,14 +908,21 @@
 	window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { var it = S.items[S.cur]; if (it && S.one !== narrow()) { render(); return; }     // a tablet was turned: the color buttons change places
 			if (it && cur && cur.id === it.id && it.state === 'ready') { var key = focusKey(app); buildStage(it); drawResult(it); sizeNote(it); refocus(key, app); } }, 150); });
 
-	/* installed iPhones that draw under the clock but report no room for it: give the header room by hand (same as Drove) */
-	(function clockRoom() {
+	/* The header sits in the same place under the clock as in Drove and Paid (22 Dec 2026). Most installed iPhones start the app below
+	   the clock: then nothing is added. Some draw the app under the clock but report no room for it: only then the header gets the
+	   clock's height by hand (--top), the same sums as Drove's clockRoom. */
+	function clockRoom() {
+		var root = document.documentElement;
 		var standalone = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-		if (!IOS || !standalone) return;
-		var probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);width:1px;visibility:hidden'; document.body.appendChild(probe);
-		var h = probe.getBoundingClientRect().height; probe.remove();
-		if (h < 1 && window.innerHeight > window.innerWidth) document.documentElement.style.setProperty('--top', '54px');
-	})();
+		if (!standalone || window.innerWidth > window.innerHeight) { root.style.removeProperty('--top'); return; }
+		var probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+		root.appendChild(probe); var safe = probe.offsetHeight; probe.remove();
+		var underClock = screen.height - window.innerHeight < 20;   // the page starts at the very top of the screen
+		if (safe >= 20 || !underClock) { root.style.removeProperty('--top'); return; }
+		var h = screen.height;
+		root.style.setProperty('--top', (h >= 874 ? 62 : h >= 852 ? 59 : h >= 812 ? 47 : 20) + 'px');
+	}
+	clockRoom(); window.addEventListener('resize', clockRoom); window.addEventListener('orientationchange', clockRoom);
 	try {
 		if (!window.SQUARED_SAVE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !DEMO) {
 			window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} });

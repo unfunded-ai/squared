@@ -180,7 +180,7 @@ select.field{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 
 /* ---------- tablet and phone: one column, designed for the phone ---------- */
 @media (max-width:980px){
- .top{padding:calc(18px + max(16px, var(--top, env(safe-area-inset-top)))) 24px 14px}   /* never right under the top edge or the clock */
+ .top{padding:calc(18px + var(--top, env(safe-area-inset-top))) 24px 14px}   /* the same place under the clock as Drove and Paid, never under the clock */
  #app{padding:6px 24px 80px}
  .start{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:20px}
  .work{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:8px}
