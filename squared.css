@@ -11,8 +11,8 @@ input,select{font:400 17px/1.25 var(--font);color:var(--ink)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus-visible{outline:3px solid #0B0B0F;outline-offset:3px}
 
-/* The header stays put, solid, and starts below the phone's clock and battery. Nothing slides under the clock, so the phone never blurs the top. */
-.top{position:sticky;top:0;z-index:10;background:var(--bg);max-width:1160px;margin:0 auto;padding:calc(18px + var(--top, env(safe-area-inset-top))) 40px 12px;display:flex;align-items:center;justify-content:space-between}
+/* The header is placed like Paid's: the phone keeps the app below its clock by itself. This file never adds room for the clock, and the page never asks to be drawn under it. */
+.top{position:sticky;top:0;z-index:10;background:var(--bg);max-width:1160px;margin:0 auto;padding:18px 40px 12px;display:flex;align-items:center;justify-content:space-between}
 .logo{height:35px;display:block}
 .home{position:relative;display:block;border-radius:4px}   /* the logo is a button: it goes to the first screen */
 .home::after{content:"";position:absolute;inset:-7px 0}   /* room for a finger, without moving the logo */
@@ -181,7 +181,7 @@ select.field{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 
 /* ---------- tablet and phone: one column, designed for the phone ---------- */
 @media (max-width:980px){
- .top{padding:calc(18px + var(--top, env(safe-area-inset-top))) 24px 14px}   /* the same place under the clock as Drove and Paid, never under the clock */
+ .top{padding:18px 24px 14px}   /* the same place as Paid */
  #app{padding:6px 24px 80px}
  .start{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:20px}
  .work{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:8px}
