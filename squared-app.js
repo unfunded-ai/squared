@@ -30,6 +30,23 @@
 	}
 	/* who made the app: near the top of Help, in quiet grey. Never on the first screen and never on a saved picture. */
 	function credit() { return '<p class="credit">' + T('Made by {1}', '<a href="https://unfunded.ai/' + (LANG === 'es' ? 'es/' : '') + '" target="_blank" rel="noopener">unfunded.ai</a>') + '</p>'; }
+	/* The credit link in the app on an iPhone or iPad Home Screen. There the phone shows an outside link in a sheet over the app.
+	   This hands the link to Safari instead, so the app stays as it was. Everywhere else the link opens a new tab by itself.
+	   iOS 17.4 and later know the address x-safari-https. If Safari did not come up, the next tap opens the link the old way. */
+	var creditOldWay = false;
+	document.addEventListener('click', function (e) {
+		var a = e.target.closest ? e.target.closest('.credit a') : null;
+		if (!a || creditOldWay || navigator.standalone !== true || typeof Promise.withResolvers !== 'function') return;
+		e.preventDefault();
+		var left = false, signs = [[document, 'visibilitychange'], [window, 'pagehide'], [window, 'blur']];
+		function gone() { left = true; }
+		signs.forEach(function (s) { s[0].addEventListener(s[1], gone); });
+		setTimeout(function () {
+			signs.forEach(function (s) { s[0].removeEventListener(s[1], gone); });
+			if (!left && !document.hidden) creditOldWay = true;
+		}, 1500);
+		location.href = 'x-safari-' + a.href;
+	}, true);
 	function T(s) {
 		var t = WORDS && WORDS[s] != null ? WORDS[s] : s, i;
 		for (i = 1; i < arguments.length; i++) t = t.split('{' + i + '}').join(arguments[i]);
