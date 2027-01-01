@@ -261,7 +261,15 @@
 	}
 
 	/* ---------- the numbers ---------- */
-	function num(s) { var v = parseFloat(String(s || '').trim().replace(',', '.')); return isFinite(v) && v > 0 && /^\s*\d*[.,]?\d+\s*$|^\s*\d+[.,]?\d*\s*$/.test(String(s)) ? v : 0; }
+	/* a typed size: 30, 30.5, 30,5, 30 1/2, 30-1/2, 30½ or ½; 0 when it is not one (fractions since 31 Dec 2026) */
+	function num(s) {
+		var t = String(s || '').replace(/[\u00BC-\u00BE\u2150-\u215E]/g, function (c) { return ' ' + c.normalize('NFKD'); })
+			.replace(/\u2044/g, '/').replace(/[\u00A0\u2000-\u200A\u202F]/g, ' ').replace(/[\u2010-\u2015]/g, '-').trim(), v, m;
+		if (/^(\d+[.,]?\d*|[.,]\d+)$/.test(t)) { v = parseFloat(t.replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; }
+		m = /^(?:(\d+)(?:\s+|\s*-\s*))?(\d+)\s*\/\s*(\d+)$/.exec(t);
+		return m && +m[2] && +m[2] < +m[3] ? Math.round(((+m[1] || 0) + m[2] / m[3]) * 10000) / 10000 : 0;
+	}
+	function pad(it) { return it.unit === 'cm' ? ' inputmode="decimal"' : ''; }   // inches get the full keyboard: a phone's number pad has no space and no / for 30 1/2
 	function typedRatio(it) { var h = num(it.h), w = num(it.w); return h && w ? w / h : 0; }
 	function photoRatio(it) { return SQ.aspect(it.corners, it.W, it.H); }
 	/* A framed work with the frame in the picture. The size typed is the painting's own, and the picture shows the painting with its frame.
@@ -394,9 +402,9 @@
 			'<div class="result-box"><canvas id="res" role="img" aria-label="' + T('The finished picture') + '"></canvas></div>' +
 			'<p class="small dims" id="dims"></p>' + (one ? tone + save : '') + '</div>' +
 			'<div class="fields"><p class="label">' + T('Size of the painting, optional') + '</p><div class="size">' +
-			'<label><span>' + T('Height') + '</span><input class="field" data-f="h" inputmode="decimal" autocomplete="off" maxlength="10" value="' + esc(it.h) + '"></label>' +
-			'<label><span>' + T('Width') + '</span><input class="field" data-f="w" inputmode="decimal" autocomplete="off" maxlength="10" value="' + esc(it.w) + '"></label>' +
-			'<label><span>' + T('Depth (thickness)') + '</span><input class="field" data-f="d" inputmode="decimal" autocomplete="off" maxlength="10" value="' + esc(it.d) + '"></label>' +
+			'<label><span>' + T('Height') + '</span><input class="field" data-f="h"' + pad(it) + ' autocomplete="off" maxlength="10" value="' + esc(it.h) + '"></label>' +
+			'<label><span>' + T('Width') + '</span><input class="field" data-f="w"' + pad(it) + ' autocomplete="off" maxlength="10" value="' + esc(it.w) + '"></label>' +
+			'<label><span>' + T('Depth (thickness)') + '</span><input class="field" data-f="d"' + pad(it) + ' autocomplete="off" maxlength="10" value="' + esc(it.d) + '"></label>' +
 			'<label><span>' + T('Unit') + '</span><select class="field" data-f="unit"><option value="in"' + (it.unit === 'in' ? ' selected' : '') + '>' + T('inches') + '</option><option value="cm"' + (it.unit === 'cm' ? ' selected' : '') + '>' + T('centimeters') + '</option></select></label>' +
 			'</div><div id="sizemsg" aria-live="polite"></div></div>' +
 			'<div class="fields"><div class="seg" role="group" aria-label="' + T('Picture size') + '">' +
@@ -554,7 +562,7 @@
 		var s = S.web ? webSize(it) : fullSize(it), dm = document.getElementById('dims');
 		if (dm) dm.textContent = T('{1} × {2} pixels', nice(s.width), nice(s.height));
 	}
-	function whyBad(v) { return /^\s*-?(\d+[.,]?\d*|[.,]\d+)\s*$/.test(String(v)) ? T('Use a number above zero.') : T('Type just a number, like 48 or 121.5.'); }
+	function whyBad(v) { return /^\s*-?(\d+[.,]?\d*|[.,]\d+)\s*$/.test(String(v)) ? T('Use a number above zero.') : T('Type just a number, like 48, 48.5 or 48 1/2.'); }
 	function stretch(it) { var t = typedRatio(it); return t ? Math.abs(Math.log(t / paintRatio(it))) : 0; }      // how far the typed shape is from the shape in the photo
 	function sizeNote(it) {
 		var box = document.getElementById('sizemsg'); if (!box) return;
@@ -925,7 +933,10 @@
 			return;
 		}
 		endOver(); it[f] = e.target.value; it.saved = false; S.pending = null; S.lastDone = 0;
-		if (f === 'unit') { S.unit = it.unit; keep('unit', S.unit); }
+		if (f === 'unit') {
+			S.unit = it.unit; keep('unit', S.unit);
+			['h', 'w', 'd'].forEach(function (k) { var el = app.querySelector('[data-f="' + k + '"]'); if (el) { if (it.unit === 'cm') el.setAttribute('inputmode', 'decimal'); else el.removeAttribute('inputmode'); } });
+		}
 		if (cur && cur.id === it.id) drawResult(it);
 		sizeNote(it); refreshSave(); setNote('', false);
 	});
